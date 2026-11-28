@@ -1,0 +1,111 @@
+:root {
+  --sidebar-width: 320px;
+  --border: #d9d9d9;
+  --accent: #c0392b;
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  height: 100%;
+  font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+}
+
+body {
+  display: flex;
+}
+
+#sidebar {
+  width: var(--sidebar-width);
+  flex: none;
+  height: 100vh;
+  overflow-y: auto;
+  border-right: 1px solid var(--border);
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+}
+
+#sidebar h1 {
+  font-size: 1.1rem;
+  margin: 0 0 10px;
+}
+
+.controls {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: 10px;
+}
+
+.controls label {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 0.85rem;
+  gap: 6px;
+}
+
+.controls input[type="date"] {
+  flex: 1;
+}
+
+#apply-range {
+  padding: 6px;
+  cursor: pointer;
+}
+
+#search-box {
+  width: 100%;
+  padding: 6px;
+}
+
+#status {
+  font-size: 0.8rem;
+  color: #555;
+  margin-bottom: 8px;
+}
+
+#flight-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  flex: 1;
+}
+
+#flight-list li {
+  padding: 6px 8px;
+  border-bottom: 1px solid var(--border);
+  cursor: pointer;
+  font-size: 0.82rem;
+}
+
+#flight-list li:hover {
+  background: #f3f3f3;
+}
+
+#flight-list li.active {
+  background: #fdecea;
+  border-left: 3px solid var(--accent);
+}
+
+#flight-list .reg {
+  font-weight: 600;
+}
+
+#flight-list .meta {
+  color: #666;
+  display: block;
+}
+
+#flight-list .callsign {
+  color: #c0392b;
+  font-size: 0.78rem;
+}
+
+#map {
+  flex: 1;
+  height: 100vh;
+}

@@ -1,0 +1,7 @@
+data
+work
+cache
+.cc-history
+untracked
+__pycache__/
+*.pyc
