@@ -121,9 +121,17 @@ body {
   background: #f3f3f3;
 }
 
+/* selected flight: solid accent, overriding hover and non-balloon dimming */
 #flight-list li.active {
-  background: #fdecea;
-  border-left: 3px solid var(--accent);
+  background: var(--accent);
+  color: #fff;
+  opacity: 1;
+}
+
+#flight-list li.active .callsign,
+#flight-list li.active .meta,
+#flight-list li.active .flag {
+  color: #fff;
 }
 
 #flight-list .reg {

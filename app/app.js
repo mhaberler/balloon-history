@@ -89,6 +89,7 @@ async function selectFlight(props, listItem) {
   clearTrack();
   if (listItem) {
     listItem.classList.add("active");
+    listItem.scrollIntoView({ block: "center", behavior: "smooth" });
     activeListItem = listItem;
   }
   try {
