@@ -40,8 +40,9 @@ despite the `.json` extension). The pipeline:
 <= 120 kt) and:
 
 - **listed** — hex, registration or callsign is in a balloon register: FAA
-  bulk download, G-DASH (UK), or `pipeline/balloons_extra.txt` (add tail
-  numbers or hexes there by hand)
+  bulk download, G-DASH (UK), the Austrian register
+  (`pipeline/balloons_oe.txt`, as of 30.11.2016), or
+  `pipeline/balloons_extra.txt` (add tail numbers or hexes there by hand)
 - **category** — ADS-B emitter category B2 (lighter than air)
 - **series** — D-O, HB-B, HB-Q or SP-B registration/callsign
 
@@ -89,7 +90,7 @@ pipeline/           processing scripts (Python)
   fetch.py            find/download prod-0 release tars
   filter_balloons.py  extract balloon traces from a tar
   match.py            which traces count as balloons
-  registries.py       balloon tail numbers from registers + balloons_extra.txt
+  registries.py       balloon tail numbers from registers + committed lists
   convert.py          traces -> per-flight GeoJSON
   summarize.py        per-flight GeoJSON -> day/month/year summaries
   classify.py         balloon / suspected non-balloon heuristic

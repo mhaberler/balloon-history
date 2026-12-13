@@ -2,6 +2,7 @@
 
   FAA      official bulk download, MASTER.txt rows with TYPE AIRCRAFT 2
   G-DASH   UK Balloon Register (g-dash.co.uk), registrations only
+  Austria  pipeline/balloons_oe.txt (OeAeC/FAA register extract, Stand 30.11.2016)
   manual   pipeline/balloons_extra.txt
 
 Downloads are cached in work/registries/ and refreshed after MAX_AGE_DAYS.
@@ -22,7 +23,8 @@ import requests
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 CACHE = ROOT / "work" / "registries"
-EXTRA = pathlib.Path(__file__).resolve().parent / "balloons_extra.txt"
+# committed lists
+STATIC = [pathlib.Path(__file__).resolve().parent / f"balloons_{n}.txt" for n in ("oe", "extra")]
 MAX_AGE_DAYS = 7
 HEADERS = {"User-Agent": "Mozilla/5.0 (compatible; balloon-history)"}
 FAA_URL = "https://registry.faa.gov/database/ReleasableAircraft.zip"
@@ -88,9 +90,9 @@ def refresh(max_age_days: float = MAX_AGE_DAYS):
 
 
 def load() -> tuple[set[str], set[str]]:
-    """(hexes, normalized registrations) from all cached sources and the manual list."""
+    """(hexes, normalized registrations) from all cached sources and the committed lists."""
     hexes, regs = set(), set()
-    for path in [CACHE / f"{name}.txt" for name in SOURCES] + [EXTRA]:
+    for path in [CACHE / f"{name}.txt" for name in SOURCES] + STATIC:
         if not path.exists():
             continue
         for line in path.read_text().splitlines():
