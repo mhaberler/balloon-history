@@ -92,6 +92,7 @@ def build_feature(hex_id: str, meta: dict, segment: list) -> tuple[str, dt.datet
         "year": meta.get("year"),
         "dbFlags": meta.get("dbFlags"),
         "version": meta.get("version"),
+        "match": meta.get("match", ["type"]),
         "start_time": times[0],
         "end_time": times[-1],
         "centroid": centroid,

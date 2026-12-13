@@ -17,7 +17,7 @@ despite the `.json` extension). The pipeline:
 1. **fetch** — download and reassemble a release's (possibly multi-part)
    tar asset.
 2. **filter** — stream the tar, gunzip each trace in memory, keep only
-   traces where `"t": "BALL"`.
+   balloon traces (see "Which traces count as balloons" below).
 3. **convert** — turn each trace into one GeoJSON Feature per flight,
    splitting on gaps > 1h between fixes; written to
    `data/flights/yyyy/mm/dd/<hex>_<start>.geojson`.
@@ -31,6 +31,27 @@ despite the `.json` extension). The pipeline:
    marked done (`work/done/<date>`, written after convert succeeds) and the
    tar was downloaded more than 3 days ago. `work/filtered/` is kept, so
    convert/summarize can be re-run without the tars.
+
+## Which traces count as balloons
+
+`"t": "BALL"` alone misses balloons that are not in the aircraft database
+(their tail number is only in the ADS-B callsign) or carry a wrong type.
+`match.py` includes a trace if it is typed `BALL`, or if it is slow (median
+<= 120 kt) and:
+
+- **listed** — hex, registration or callsign is in a balloon register: FAA
+  bulk download, G-DASH (UK), or `pipeline/balloons_extra.txt` (add tail
+  numbers or hexes there by hand)
+- **category** — ADS-B emitter category B2 (lighter than air)
+- **series** — D-O, HB-B, HB-Q or SP-B registration/callsign
+
+With no database type, any one of these is enough. With a different type it
+takes a register entry, or category and series together. The reasons are
+stored as `match` in each flight and summary marker.
+
+`registries.py` caches the registers in `work/registries/` and refreshes them
+weekly. ballonregister.nl and ballonregister.ch are not scraped: their terms
+forbid use of the data without written permission.
 
 ## Non-balloon filtering
 
@@ -66,7 +87,9 @@ Everything is static: the Leaflet app fetches GeoJSON directly, no backend.
 ```
 pipeline/           processing scripts (Python)
   fetch.py            find/download prod-0 release tars
-  filter_balloons.py  extract BALL traces from a tar
+  filter_balloons.py  extract balloon traces from a tar
+  match.py            which traces count as balloons
+  registries.py       balloon tail numbers from registers + balloons_extra.txt
   convert.py          traces -> per-flight GeoJSON
   summarize.py        per-flight GeoJSON -> day/month/year summaries
   classify.py         balloon / suspected non-balloon heuristic

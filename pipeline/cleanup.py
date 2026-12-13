@@ -2,7 +2,7 @@
 completely analyzed (filter + convert succeeded, recorded as a marker file
 work/done/<date>) and the tar was downloaded more than CACHE_MAX_AGE_DAYS ago.
 
-work/filtered/ (all t=BALL traces, small) is kept, so convert/summarize can
+work/filtered/ (all balloon traces, small) is kept, so convert/summarize can
 be re-run without the tars.
 """
 import datetime as dt

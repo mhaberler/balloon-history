@@ -4,12 +4,14 @@ import sys
 
 from fetch import get_release, download_release_tar
 from filter_balloons import filter_tar
+import registries
 from convert import convert_date
 from summarize import build_summaries
 from cleanup import mark_done
 
 
 def run(dates: list[dt.date]):
+    registries.refresh()
     for date in dates:
         date_str = date.isoformat()
         release = get_release(date)

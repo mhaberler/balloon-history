@@ -1,5 +1,5 @@
 """Stream through a globe_history tar, decompress each trace_full_*.json.gz member
-in memory, and keep only traces whose top-level "t" attribute is "BALL" (balloon).
+in memory, and keep only balloon traces (see match.py).
 
 Matches are written out as plain (ungzipped) JSON files into work/filtered/<date>/,
 ready for the next stage (GeoJSON conversion).
@@ -10,12 +10,14 @@ import pathlib
 import sys
 import tarfile
 
+from match import match
+
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 WORK_FILTERED = ROOT / "work" / "filtered"
 
 
 def iter_balloon_traces(tar_path: pathlib.Path):
-    """Yield (member_name, trace_dict) for every member whose top-level t == 'BALL'.
+    """Yield (member_name, trace_dict) for every balloon trace.
 
     Trace files live at traces/<xx>/trace_full_<hex>.json. Despite the .json
     extension they are gzip-compressed. Tilde-prefixed names (trace_full_~<hex>.json)
@@ -43,7 +45,9 @@ def iter_balloon_traces(tar_path: pathlib.Path):
                 obj = json.loads(raw)
             except json.JSONDecodeError:
                 continue
-            if obj.get("t") == "BALL":
+            reasons = match(obj)
+            if reasons:
+                obj["match"] = reasons
                 yield member.name, obj
 
 
@@ -56,7 +60,7 @@ def filter_tar(tar_path: pathlib.Path, date_str: str) -> list[pathlib.Path]:
         out_path = out_dir / f"{hex_id}.json"
         out_path.write_text(json.dumps(obj))
         written.append(out_path)
-        print(f"[filter] balloon {hex_id} ({obj.get('r')}, {obj.get('desc')}) -> {out_path}")
+        print(f"[filter] balloon {hex_id} ({obj.get('r')}, {obj.get('desc')}, {','.join(obj['match'])}) -> {out_path}")
     print(f"[filter] {tar_path.name}: {len(written)} balloon traces found")
     return written
 

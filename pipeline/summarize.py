@@ -35,6 +35,7 @@ def iter_flight_markers():
                 "r": props["r"],
                 "desc": props["desc"],
                 "ownOp": props["ownOp"],
+                "match": props.get("match", ["type"]),
                 "date": start_dt.strftime("%Y-%m-%d"),
                 "start_time": props["start_time"],
                 "end_time": props["end_time"],
