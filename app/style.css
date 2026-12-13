@@ -27,9 +27,43 @@ body {
   flex-direction: column;
 }
 
+.header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 10px;
+}
+
 #sidebar h1 {
   font-size: 1.1rem;
-  margin: 0 0 10px;
+  margin: 0;
+}
+
+#settings-toggle {
+  border: none;
+  background: none;
+  font-size: 1.2rem;
+  cursor: pointer;
+  color: #555;
+}
+
+#settings {
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 8px;
+  margin-bottom: 10px;
+  font-size: 0.85rem;
+}
+
+#settings label {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 6px;
+}
+
+.controls label.checkbox {
+  justify-content: flex-start;
 }
 
 .controls {
@@ -76,7 +110,8 @@ body {
 }
 
 #flight-list li {
-  padding: 6px 8px;
+  position: relative;
+  padding: 6px 30px 6px 8px;
   border-bottom: 1px solid var(--border);
   cursor: pointer;
   font-size: 0.82rem;
@@ -103,6 +138,32 @@ body {
 #flight-list .callsign {
   color: #c0392b;
   font-size: 0.78rem;
+}
+
+#flight-list li.nonballoon {
+  opacity: 0.6;
+  font-style: italic;
+}
+
+#flight-list .flag {
+  color: #8a6d00;
+  font-size: 0.75rem;
+}
+
+#flight-list .download {
+  position: absolute;
+  right: 4px;
+  top: 6px;
+  border: 1px solid var(--border);
+  background: #fff;
+  border-radius: 3px;
+  cursor: pointer;
+  font-size: 0.8rem;
+  padding: 1px 5px;
+}
+
+#flight-list .download:hover {
+  background: #eee;
 }
 
 #map {

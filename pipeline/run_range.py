@@ -6,6 +6,7 @@ from fetch import get_release, download_release_tar
 from filter_balloons import filter_tar
 from convert import convert_date
 from summarize import build_summaries
+from cleanup import mark_done
 
 
 def run(dates: list[dt.date]):
@@ -18,6 +19,7 @@ def run(dates: list[dt.date]):
         tar_path = download_release_tar(date, release)
         filter_tar(tar_path, date_str)
         convert_date(date_str)
+        mark_done(date_str)
         print(f"[run] {date_str}: done")
     build_summaries()
 

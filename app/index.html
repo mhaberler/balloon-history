@@ -9,7 +9,19 @@
 </head>
 <body>
 <div id="sidebar">
-  <h1>Balloon History</h1>
+  <div class="header">
+    <h1>Balloon History</h1>
+    <button id="settings-toggle" title="Settings" aria-expanded="false">&#9881;</button>
+  </div>
+  <div id="settings" hidden>
+    <label>Download format
+      <select id="download-format">
+        <option value="geojson">GeoJSON</option>
+        <option value="gpx">GPX</option>
+        <option value="czml">CZML</option>
+      </select>
+    </label>
+  </div>
   <div class="controls">
     <label>From <input type="date" id="start-date" /></label>
     <label>To <input type="date" id="end-date" /></label>
@@ -17,12 +29,16 @@
   </div>
   <div class="controls">
     <input type="search" id="search-box" placeholder="Search callsign or icao…" />
+    <label class="checkbox" title="Flights flagged by the classifier as likely powered aircraft (air data, high speed, emitter category)">
+      <input type="checkbox" id="show-nonballoon" /> Show suspected non-balloons
+    </label>
   </div>
   <div id="status">Loading…</div>
   <ul id="flight-list"></ul>
 </div>
 <div id="map"></div>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="export.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

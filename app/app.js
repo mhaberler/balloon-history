@@ -16,6 +16,21 @@ const startInput = document.getElementById("start-date");
 const endInput = document.getElementById("end-date");
 const applyBtn = document.getElementById("apply-range");
 const searchBox = document.getElementById("search-box");
+const showNonBalloon = document.getElementById("show-nonballoon");
+const settingsToggle = document.getElementById("settings-toggle");
+const settingsPanel = document.getElementById("settings");
+const formatSelect = document.getElementById("download-format");
+
+const SETTINGS_KEY = "balloon-history.settings";
+const settings = Object.assign(
+  { downloadFormat: "geojson", showNonBalloon: false },
+  JSON.parse(localStorage.getItem(SETTINGS_KEY) || "{}")
+);
+function saveSettings() {
+  localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings));
+}
+formatSelect.value = settings.downloadFormat;
+showNonBalloon.checked = settings.showNonBalloon;
 
 let currentRangeFeatures = [];
 
@@ -94,7 +109,9 @@ function popupHtml(props) {
     ${props.desc ?? ""}<br/>
     ${props.ownOp ?? ""}<br/>
     ${fmtTime(props.start_time)} &ndash; ${fmtTime(props.end_time)}<br/>
-    (${fmtDuration(props.start_time, props.end_time)})`;
+    (${fmtDuration(props.start_time, props.end_time)})${
+      props.nonballoon ? `<br/><em>suspected non-balloon: ${(props.nb_reasons ?? []).join(", ")}</em>` : ""
+    }`;
 }
 
 function matchesSearch(props, term) {
@@ -104,7 +121,22 @@ function matchesSearch(props, term) {
 
 function applySearch(features) {
   const term = searchBox.value.trim().toLowerCase();
-  return features.filter((f) => matchesSearch(f.properties, term));
+  return features.filter(
+    (f) => matchesSearch(f.properties, term) && (showNonBalloon.checked || !f.properties.nonballoon)
+  );
+}
+
+async function downloadClicked(props, btn) {
+  btn.disabled = true;
+  try {
+    const feature = await fetchJSON(DATA_ROOT + props.path);
+    downloadFlight(feature, settings.downloadFormat);
+  } catch (err) {
+    console.error(err);
+    alert(`Download failed: ${err.message}`);
+  } finally {
+    btn.disabled = false;
+  }
 }
 
 function renderMarkers(features) {
@@ -120,14 +152,25 @@ function renderMarkers(features) {
 
     const marker = L.circleMarker([lat, lon], {
       radius: 5,
-      color: "#2c7fb8",
+      color: props.nonballoon ? "#999" : "#2c7fb8",
       fillOpacity: 0.7,
     }).bindPopup(popupHtml(props));
     markersLayer.addLayer(marker);
 
     const li = document.createElement("li");
+    if (props.nonballoon) li.classList.add("nonballoon");
     li.innerHTML = `<span class="reg">${props.r ?? props.icao}</span>${props.callsign ? ` <span class="callsign">${props.callsign}</span>` : ""}
+      ${props.nonballoon ? `<span class="flag" title="${(props.nb_reasons ?? []).join(", ")}">non-balloon?</span>` : ""}
       <span class="meta">${props.date} &middot; ${props.desc ?? ""}</span>`;
+    const dl = document.createElement("button");
+    dl.className = "download";
+    dl.textContent = "\u2913";
+    dl.title = `Download (${settings.downloadFormat.toUpperCase()})`;
+    dl.addEventListener("click", (ev) => {
+      ev.stopPropagation();
+      downloadClicked(props, dl);
+    });
+    li.appendChild(dl);
     listEl.appendChild(li);
 
     const activate = () => {
@@ -138,7 +181,8 @@ function renderMarkers(features) {
     li.addEventListener("click", activate);
   }
 
-  statusEl.textContent = `${features.length} flight(s)`;
+  const hidden = showNonBalloon.checked ? 0 : currentRangeFeatures.filter((f) => f.properties.nonballoon).length;
+  statusEl.textContent = `${features.length} flight(s)` + (hidden ? ` (${hidden} suspected non-balloon hidden)` : "");
 }
 
 async function applyRange() {
@@ -178,4 +222,20 @@ async function init() {
 
 applyBtn.addEventListener("click", applyRange);
 searchBox.addEventListener("input", applySearchOnly);
+showNonBalloon.addEventListener("change", () => {
+  settings.showNonBalloon = showNonBalloon.checked;
+  saveSettings();
+  applySearchOnly();
+});
+settingsToggle.addEventListener("click", () => {
+  settingsPanel.hidden = !settingsPanel.hidden;
+  settingsToggle.setAttribute("aria-expanded", String(!settingsPanel.hidden));
+});
+formatSelect.addEventListener("change", () => {
+  settings.downloadFormat = formatSelect.value;
+  saveSettings();
+  for (const btn of listEl.querySelectorAll(".download")) {
+    btn.title = `Download (${settings.downloadFormat.toUpperCase()})`;
+  }
+});
 init();

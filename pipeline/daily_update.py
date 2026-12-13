@@ -1,5 +1,6 @@
 """Daily cron entry point: fetch+filter+convert the newest available prod-0
-release, rebuild summaries, and deploy to /var/www/history.
+release, rebuild summaries, deploy to /var/www/history, then delete analyzed
+tars older than 3 days from the cache (see cleanup.py).
 
 prod-0 releases for date D are tagged v<D>-planes-readsb-prod-0 and published
 by adsblol the following day. Checked over the last 15 days, publish time was
@@ -21,6 +22,7 @@ from fetch import get_release, download_release_tar
 from filter_balloons import filter_tar
 from convert import convert_date
 from summarize import build_summaries
+from cleanup import mark_done, clean_cache
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 APP_DIR = ROOT / "app"
@@ -56,8 +58,10 @@ def run(target_date: dt.date) -> bool:
     tar_path = download_release_tar(target_date, release)
     filter_tar(tar_path, date_str)
     convert_date(date_str)
+    mark_done(date_str)
     build_summaries()
     deploy()
+    clean_cache()
     log(f"{date_str}: update complete")
     return True
 

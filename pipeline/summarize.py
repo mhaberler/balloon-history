@@ -10,6 +10,8 @@ import itertools
 import json
 import pathlib
 
+from classify import classify
+
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 DATA_DIR = ROOT / "data"
 DATA_FLIGHTS = DATA_DIR / "flights"
@@ -20,6 +22,7 @@ def iter_flight_markers():
     for path in sorted(DATA_FLIGHTS.rglob("*.geojson")):
         feature = json.loads(path.read_text())
         props = feature["properties"]
+        verdict = classify(feature)
         start_dt = dt.datetime.fromtimestamp(props["start_time"], tz=dt.timezone.utc)
         rel_path = path.relative_to(DATA_DIR).as_posix()
         marker = {
@@ -36,9 +39,28 @@ def iter_flight_markers():
                 "start_time": props["start_time"],
                 "end_time": props["end_time"],
                 "path": rel_path,
+                "nonballoon": verdict["nonballoon"],
+                "nb_reasons": verdict["reasons"],
+                "speed_kt": verdict["speed_kt"],
+                "category": verdict["category"],
             },
         }
         yield start_dt.date(), marker
+
+
+def flag_aircraft(markers: list[dict]):
+    """Flag every flight of a hex when most of its flights are flagged: catches
+    the parked/taxi segments of a jet, which on their own trip only one signal."""
+    by_icao = {}
+    for m in markers:
+        by_icao.setdefault(m["properties"]["icao"], []).append(m["properties"])
+    for flights in by_icao.values():
+        flagged = sum(1 for p in flights if p["nonballoon"])
+        if flagged * 2 > len(flights):
+            for p in flights:
+                if not p["nonballoon"]:
+                    p["nonballoon"] = True
+                    p["nb_reasons"] = p["nb_reasons"] + ["aircraft"]
 
 
 def write_collection(path: pathlib.Path, markers: list[dict]):
@@ -49,8 +71,13 @@ def write_collection(path: pathlib.Path, markers: list[dict]):
 
 def build_summaries():
     by_date = {}
+    all_markers = []
     for date, marker in iter_flight_markers():
         by_date.setdefault(date, []).append(marker)
+        all_markers.append(marker)
+    flag_aircraft(all_markers)
+    print(f"[summarize] {sum(m['properties']['nonballoon'] for m in all_markers)} of "
+          f"{len(all_markers)} flight(s) flagged as suspected non-balloon")
 
     if not by_date:
         print("[summarize] no flights found, nothing to summarize")

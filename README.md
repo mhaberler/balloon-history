@@ -23,9 +23,41 @@ despite the `.json` extension). The pipeline:
    `data/flights/yyyy/mm/dd/<hex>_<start>.geojson`.
 4. **summarize** — build Point-marker (flight centroid) summary
    FeatureCollections per day/month/year under `data/summaries/`, plus
-   `data/summaries/index.json` listing available dates.
+   `data/summaries/index.json` listing available dates. Each marker carries
+   a `nonballoon` flag from `classify.py` (see below).
 5. **deploy** — rsync `app/` and `data/` to the static web root
    (`/var/www/history`), served by Caddy.
+6. **cleanup** — delete raw tars from `cache/raw/` once their date is
+   marked done (`work/done/<date>`, written after convert succeeds) and the
+   tar was downloaded more than 3 days ago. `work/filtered/` is kept, so
+   convert/summarize can be re-run without the tars.
+
+## Non-balloon filtering
+
+Many `t: BALL` traces are really jets or light aircraft (wrong database
+type). `classify.py` flags a flight when at least two of these agree:
+
+- **fast** — median speed computed from positions > 120 kt (reported `gs`
+  is unreliable on some balloon transponders; 120 kt keeps jet-stream gas
+  balloons)
+- **airdata** — >= 3 messages with TAS/IAS/mach, plausible against the
+  position speed (an air data computer; balloons have none, but a few
+  garbled messages do occur)
+- **category** — ADS-B emitter category A1-A7 instead of B2
+  (lighter-than-air); supporting evidence only
+
+If most of a hex's flights are flagged, all of them are (catches parked or
+taxiing segments). Nothing is deleted: the app hides flagged flights unless
+"Show suspected non-balloons" is ticked. `python3 classify.py` prints the
+verdict for every flight.
+
+## App features
+
+- date range and callsign/icao search
+- per-flight download button; format (GeoJSON, GPX, CZML) chosen in the
+  settings panel (gear icon), saved in the browser. GPX/CZML are generated
+  client-side, altitude in metres from geometric altitude with barometric
+  fallback.
 
 Everything is static: the Leaflet app fetches GeoJSON directly, no backend.
 
@@ -37,11 +69,13 @@ pipeline/           processing scripts (Python)
   filter_balloons.py  extract BALL traces from a tar
   convert.py          traces -> per-flight GeoJSON
   summarize.py        per-flight GeoJSON -> day/month/year summaries
+  classify.py         balloon / suspected non-balloon heuristic
+  cleanup.py          done markers + delete analyzed tars after 3 days
   run_range.py        run fetch->filter->convert for an explicit list of dates
   daily_update.py      cron entry point: process "yesterday" + deploy
-app/                static Leaflet frontend (index.html, app.js, style.css)
+app/                static Leaflet frontend (index.html, app.js, export.js, style.css)
 data/               generated output (gitignored) - flights/ + summaries/
-work/               intermediate filtered JSON + logs (gitignored)
+work/               filtered JSON, done markers, logs (gitignored)
 cache/              downloaded raw tars (gitignored)
 ```
 
