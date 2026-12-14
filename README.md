@@ -41,7 +41,7 @@ despite the `.json` extension). The pipeline:
 
 - **listed** — hex, registration or callsign is in a balloon register: FAA
   bulk download, G-DASH (UK), the Austrian register
-  (`pipeline/balloons_oe.txt`, as of 30.11.2016), or
+  (`pipeline/balloons_oe.txt`: OeAeC extract as of 30.11.2016 plus an earlier list), or
   `pipeline/balloons_extra.txt` (add tail numbers or hexes there by hand)
 - **category** — ADS-B emitter category B2 (lighter than air)
 - **series** — D-O, HB-B, HB-Q or SP-B registration/callsign

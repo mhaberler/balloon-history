@@ -2,7 +2,7 @@
 
   FAA      official bulk download, MASTER.txt rows with TYPE AIRCRAFT 2
   G-DASH   UK Balloon Register (g-dash.co.uk), registrations only
-  Austria  pipeline/balloons_oe.txt (OeAeC/FAA register extract, Stand 30.11.2016)
+  Austria  pipeline/balloons_oe.txt (OeAeC/FAA register extract, Stand 30.11.2016, plus earlier list)
   manual   pipeline/balloons_extra.txt
 
 Downloads are cached in work/registries/ and refreshed after MAX_AGE_DAYS.
