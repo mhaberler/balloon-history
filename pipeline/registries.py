@@ -2,6 +2,7 @@
 
   FAA      official bulk download, MASTER.txt rows with TYPE AIRCRAFT 2
   G-DASH   UK Balloon Register (g-dash.co.uk), registrations only
+  NL       ILT Luchtvaartuigregister open data (CC-0), group "Balloon", with Mode S hex
   Austria  pipeline/balloons_oe.txt (OeAeC/FAA register extract, Stand 30.11.2016, plus earlier list)
   manual   pipeline/balloons_extra.txt
   learned  work/registries/learned.txt, hexes seen on past balloon flights (learned.py)
@@ -10,7 +11,12 @@ Downloads are cached in work/registries/ and refreshed after MAX_AGE_DAYS.
 A failed or implausibly small download keeps the previous copy.
 
 ballonregister.nl and ballonregister.ch are deliberately not scraped: their
-terms forbid any use of the data without written permission.
+terms forbid any use of the data without written permission. The official
+Dutch register (ILT) is open data and is used instead.
+
+Finland has no usable source: Traficom's open register data omits the
+registration marks, and neither Finland nor the Netherlands reserves a
+registration series for balloons.
 """
 import csv
 import io
@@ -19,6 +25,7 @@ import re
 import time
 import urllib.parse
 import zipfile
+from xml.etree import ElementTree
 
 import requests
 
@@ -30,6 +37,7 @@ MAX_AGE_DAYS = 7
 HEADERS = {"User-Agent": "Mozilla/5.0 (compatible; balloon-history)"}
 FAA_URL = "https://registry.faa.gov/database/ReleasableAircraft.zip"
 GDASH_URL = "https://www.g-dash.co.uk/"
+NL_PAGE_URL = "https://www.ilent.nl/documenten/webapps/lijsten/luchtvaart/databestanden/luchtvaartregister-data"
 HEX_RE = re.compile(r"^[0-9a-f]{6}$")
 
 
@@ -69,8 +77,42 @@ def fetch_gdash() -> list[str]:
     return sorted(regs)
 
 
+def _ods_rows(data: bytes):
+    """Rows (lists of cell text) of the first sheet of an .ods file."""
+    t = "{urn:oasis:names:tc:opendocument:xmlns:table:1.0}"
+    p = "{urn:oasis:names:tc:opendocument:xmlns:text:1.0}"
+    with zipfile.ZipFile(io.BytesIO(data)) as zf, zf.open("content.xml") as f:
+        for event, elem in ElementTree.iterparse(f, events=("end",)):
+            if elem.tag == t + "table-row":
+                cells = []
+                for cell in elem.findall(t + "table-cell"):
+                    text = " ".join("".join(par.itertext()) for par in cell.findall(p + "p"))
+                    cells.extend([text] * min(int(cell.get(t + "number-columns-repeated", "1")), 100))
+                yield cells
+                elem.clear()
+            elif elem.tag == t + "table":
+                return
+
+
+def fetch_nl() -> list[str]:
+    """'<hex> <registration>' (or just the registration) for every balloon in the Dutch register."""
+    page = _get(NL_PAGE_URL).text
+    url = re.search(r'href="([^"]*luchtvaartuigregister[^"]*\.ods)"', page).group(1)
+    rows = _ods_rows(_get(urllib.parse.urljoin(NL_PAGE_URL, url)).content)
+    header = [h.split(" [")[0] for h in next(rows)]
+    reg, group, xponder, flag = (header.index(h) for h in ("Registration", "Group", "X-Ponder", "Flag"))
+    entries = []
+    for row in rows:
+        row += [""] * (len(header) - len(row))
+        if row[group] != "Balloon" or row[flag].startswith("2"):  # "2 Deregistered"
+            continue
+        hexid = row[xponder].strip().lower()
+        entries.append(f"{hexid} {row[reg]}" if HEX_RE.match(hexid) else row[reg])
+    return entries
+
+
 # name -> (fetcher, minimum plausible number of entries)
-SOURCES = {"faa": (fetch_faa, 1000), "gdash": (fetch_gdash, 500)}
+SOURCES = {"faa": (fetch_faa, 1000), "gdash": (fetch_gdash, 500), "nl": (fetch_nl, 300)}
 
 
 def refresh(max_age_days: float = MAX_AGE_DAYS):

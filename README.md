@@ -40,7 +40,8 @@ despite the `.json` extension). The pipeline:
 <= 120 kt) and:
 
 - **listed** — hex, registration or callsign is in a balloon register: FAA
-  bulk download, G-DASH (UK), the Austrian register
+  bulk download, G-DASH (UK), the Dutch ILT register (open data, with Mode S
+  hexes), the Austrian register
   (`pipeline/balloons_oe.txt`: OeAeC extract as of 30.11.2016 plus an earlier list), or
   `pipeline/balloons_extra.txt` (add tail numbers or hexes there by hand), or a
   hex learned from earlier flights (see below)
@@ -53,7 +54,9 @@ stored as `match` in each flight and summary marker.
 
 `registries.py` caches the registers in `work/registries/` and refreshes them
 weekly. ballonregister.nl and ballonregister.ch are not scraped: their terms
-forbid use of the data without written permission.
+forbid use of the data without written permission; the official Dutch
+register is used instead. Finland is not covered: Traficom's open data has no
+registration marks, and neither country reserves a balloon series.
 
 ## Learned hexes
 
