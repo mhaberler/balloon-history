@@ -42,7 +42,8 @@ despite the `.json` extension). The pipeline:
 - **listed** — hex, registration or callsign is in a balloon register: FAA
   bulk download, G-DASH (UK), the Austrian register
   (`pipeline/balloons_oe.txt`: OeAeC extract as of 30.11.2016 plus an earlier list), or
-  `pipeline/balloons_extra.txt` (add tail numbers or hexes there by hand)
+  `pipeline/balloons_extra.txt` (add tail numbers or hexes there by hand), or a
+  hex learned from earlier flights (see below)
 - **category** — ADS-B emitter category B2 (lighter than air)
 - **series** — D-O, HB-B, HB-Q or SP-B registration/callsign
 
@@ -53,6 +54,16 @@ stored as `match` in each flight and summary marker.
 `registries.py` caches the registers in `work/registries/` and refreshes them
 weekly. ballonregister.nl and ballonregister.ch are not scraped: their terms
 forbid use of the data without written permission.
+
+## Learned hexes
+
+`learned.py` rebuilds `work/registries/learned.txt` from `data/flights/` on
+every run. A hex is learned when one of its flights passed matching, is not
+flagged as a non-balloon, and flew under a callsign (or else a database
+registration) in a balloon register or balloon series. Later flights from that
+hex count as **listed** even when the callsign is missing or junk. One hex can
+carry several registrations because portable transponders move between
+envelopes; the file lists every pair with its flight count and date range.
 
 ## Non-balloon filtering
 
@@ -91,6 +102,7 @@ pipeline/           processing scripts (Python)
   filter_balloons.py  extract balloon traces from a tar
   match.py            which traces count as balloons
   registries.py       balloon tail numbers from registers + committed lists
+  learned.py          hexes learned from past balloon flights
   convert.py          traces -> per-flight GeoJSON
   summarize.py        per-flight GeoJSON -> day/month/year summaries
   classify.py         balloon / suspected non-balloon heuristic

@@ -4,6 +4,7 @@
   G-DASH   UK Balloon Register (g-dash.co.uk), registrations only
   Austria  pipeline/balloons_oe.txt (OeAeC/FAA register extract, Stand 30.11.2016, plus earlier list)
   manual   pipeline/balloons_extra.txt
+  learned  work/registries/learned.txt, hexes seen on past balloon flights (learned.py)
 
 Downloads are cached in work/registries/ and refreshed after MAX_AGE_DAYS.
 A failed or implausibly small download keeps the previous copy.
@@ -89,10 +90,14 @@ def refresh(max_age_days: float = MAX_AGE_DAYS):
         print(f"[registries] {name}: {len(entries)} entries")
 
 
-def load() -> tuple[set[str], set[str]]:
-    """(hexes, normalized registrations) from all cached sources and the committed lists."""
+def load(learned: bool = True) -> tuple[set[str], set[str]]:
+    """(hexes, normalized registrations) from all cached sources and the committed lists,
+    plus the learned hexes unless learned=False."""
     hexes, regs = set(), set()
-    for path in [CACHE / f"{name}.txt" for name in SOURCES] + STATIC:
+    paths = [CACHE / f"{name}.txt" for name in SOURCES] + STATIC
+    if learned:
+        paths.append(CACHE / "learned.txt")
+    for path in paths:
         if not path.exists():
             continue
         for line in path.read_text().splitlines():

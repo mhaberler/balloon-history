@@ -21,6 +21,7 @@ import sys
 from fetch import get_release, download_release_tar
 from filter_balloons import filter_tar
 import registries
+import learned
 from convert import convert_date
 from summarize import build_summaries
 from cleanup import mark_done, clean_cache
@@ -61,6 +62,7 @@ def run(target_date: dt.date) -> bool:
     filter_tar(tar_path, date_str)
     convert_date(date_str)
     mark_done(date_str)
+    learned.rebuild()
     build_summaries()
     deploy()
     clean_cache()
