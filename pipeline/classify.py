@@ -52,6 +52,18 @@ def position_speed_kt(coords, times):
     return statistics.median(speeds) if speeds else None
 
 
+def track_length_km(coords, times):
+    """Track length in km over positions sampled >= SPEED_MIN_INTERVAL_S apart
+    (plus the last position), so position jitter does not add up."""
+    nm = 0.0
+    anchor = 0
+    for i in range(1, len(coords)):
+        if times[i] - times[anchor] >= SPEED_MIN_INTERVAL_S or i == len(coords) - 1:
+            nm += _distance_nm(coords[anchor], coords[i])
+            anchor = i
+    return nm * 1.852
+
+
 def classify(feature: dict) -> dict:
     props = feature["properties"]
     geom = feature["geometry"]

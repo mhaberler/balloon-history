@@ -10,7 +10,7 @@ import itertools
 import json
 import pathlib
 
-from classify import classify
+from classify import classify, track_length_km
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 DATA_DIR = ROOT / "data"
@@ -25,6 +25,8 @@ def iter_flight_markers():
         verdict = classify(feature)
         start_dt = dt.datetime.fromtimestamp(props["start_time"], tz=dt.timezone.utc)
         rel_path = path.relative_to(DATA_DIR).as_posix()
+        geom = feature["geometry"]
+        coords = geom["coordinates"] if geom["type"] == "LineString" else [geom["coordinates"]]
         marker = {
             "type": "Feature",
             "geometry": {"type": "Point", "coordinates": props["centroid"]},
@@ -39,6 +41,7 @@ def iter_flight_markers():
                 "date": start_dt.strftime("%Y-%m-%d"),
                 "start_time": props["start_time"],
                 "end_time": props["end_time"],
+                "length_km": round(track_length_km(coords, props["times"]), 1),
                 "path": rel_path,
                 "nonballoon": verdict["nonballoon"],
                 "nb_reasons": verdict["reasons"],

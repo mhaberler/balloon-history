@@ -110,7 +110,9 @@ function popupHtml(props) {
     ${props.desc ?? ""}<br/>
     ${props.ownOp ?? ""}<br/>
     ${fmtTime(props.start_time)} &ndash; ${fmtTime(props.end_time)}<br/>
-    (${fmtDuration(props.start_time, props.end_time)})${
+    Duration: ${fmtDuration(props.start_time, props.end_time)}${
+      props.length_km != null ? `, track: ${props.length_km.toFixed(1)} km` : ""
+    }${
       props.nonballoon ? `<br/><em>suspected non-balloon: ${(props.nb_reasons ?? []).join(", ")}</em>` : ""
     }`;
 }
