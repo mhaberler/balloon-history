@@ -4,6 +4,8 @@
   G-DASH   UK Balloon Register (g-dash.co.uk), registrations only
   NL       ILT Luchtvaartuigregister open data (CC-0), group "Balloon", with Mode S hex
   Austria  pipeline/balloons_oe.txt (OeAeC/FAA register extract, Stand 30.11.2016, plus earlier list)
+  OpenSky  pipeline/balloons_opensky.txt (aircraft database snapshot, typecode BALL/SHIP
+           or a balloon maker; regenerate with opensky_extract.py)
   manual   pipeline/balloons_extra.txt
   learned  work/registries/learned.txt, hexes seen on past balloon flights (learned.py)
 
@@ -32,7 +34,7 @@ import requests
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 CACHE = ROOT / "work" / "registries"
 # committed lists
-STATIC = [pathlib.Path(__file__).resolve().parent / f"balloons_{n}.txt" for n in ("oe", "extra")]
+STATIC = [pathlib.Path(__file__).resolve().parent / f"balloons_{n}.txt" for n in ("oe", "opensky", "extra")]
 MAX_AGE_DAYS = 7
 HEADERS = {"User-Agent": "Mozilla/5.0 (compatible; balloon-history)"}
 FAA_URL = "https://registry.faa.gov/database/ReleasableAircraft.zip"

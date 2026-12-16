@@ -42,7 +42,8 @@ despite the `.json` extension). The pipeline:
 - **listed** — hex, registration or callsign is in a balloon register: FAA
   bulk download, G-DASH (UK), the Dutch ILT register (open data, with Mode S
   hexes), the Austrian register
-  (`pipeline/balloons_oe.txt`: OeAeC extract as of 30.11.2016 plus an earlier list), or
+  (`pipeline/balloons_oe.txt`: OeAeC extract as of 30.11.2016 plus an earlier list),
+  the OpenSky aircraft database (`pipeline/balloons_opensky.txt`, see below), or
   `pipeline/balloons_extra.txt` (add tail numbers or hexes there by hand), or a
   hex learned from earlier flights (see below)
 - **category** — ADS-B emitter category B2 (lighter than air)
@@ -57,6 +58,29 @@ weekly. ballonregister.nl and ballonregister.ch are not scraped: their terms
 forbid use of the data without written permission; the official Dutch
 register is used instead. Finland is not covered: Traficom's open data has no
 registration marks, and neither country reserves a balloon series.
+
+## OpenSky aircraft database
+
+`pipeline/balloons_opensky.txt` lists every entry of the
+[OpenSky aircraft database](https://opensky-network.org/data/aircraft)
+(snapshot 2025-08, the latest published) with typecode BALL or SHIP, or with no
+typecode and a balloon maker as manufacturer: about 12,400 hexes and
+registrations. It mainly adds countries with no register above (France, Canada,
+Belgium, Turkey, Finland, Denmark, Portugal) and hexes for UK balloons. OpenSky
+is not a negative signal: it shares the readsb database's lineage and rarely
+contradicts a BALL type.
+
+Hexes get reassigned, so the extract is checked against
+[tar1090-db](https://github.com/wiedehopf/tar1090-db) (where readsb's `t` comes
+from): an entry is dropped when tar1090 has the same registration with another
+type, and only its hex when the hex now belongs to another registration. The
+slow-speed rule catches reassigned hexes that tar1090 does not know about yet.
+Regenerate by hand when OpenSky publishes a new snapshot:
+
+```sh
+cd pipeline
+python3 opensky_extract.py aircraft-database-complete-YYYY-MM.csv aircraft.csv.gz > balloons_opensky.txt
+```
 
 ## Learned hexes
 
@@ -105,6 +129,7 @@ pipeline/           processing scripts (Python)
   filter_balloons.py  extract balloon traces from a tar
   match.py            which traces count as balloons
   registries.py       balloon tail numbers from registers + committed lists
+  opensky_extract.py  regenerate balloons_opensky.txt from an OpenSky snapshot
   learned.py          hexes learned from past balloon flights
   convert.py          traces -> per-flight GeoJSON
   summarize.py        per-flight GeoJSON -> day/month/year summaries
